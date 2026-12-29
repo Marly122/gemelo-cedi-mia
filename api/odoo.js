@@ -17,6 +17,11 @@ module.exports = async (req, res) => {
     const limpia = muestra.map(r => Object.fromEntries(Object.entries(r).filter(([k]) => k in campos)));
     res.end(JSON.stringify({ modelo: MODEL, total, campos, muestra: limpia }, null, 2));
   } catch (e) {
-    res.statusCode = 502; res.end(JSON.stringify({ error: String(e.message || e) }));
+    const c = e.cause || {};
+    let host = '';
+    try { host = new URL(process.env.ODOO_URL).host; } catch (_) { host = 'ODOO_URL no es una dirección válida: ' + process.env.ODOO_URL; }
+    res.statusCode = 502;
+    res.end(JSON.stringify({ error: String(e.message || e), causa: c.code || c.message || null, servidor: host,
+      ayuda: 'ENOTFOUND = el nombre no existe o está mal escrito; ECONNREFUSED/ETIMEDOUT/UND_ERR_CONNECT_TIMEOUT = el servidor no acepta conexiones desde internet (firewall o lista de IP permitidas); CERT_* = problema de certificado.' }, null, 2));
   }
 };

@@ -7,7 +7,7 @@ function odooConfigured() {
 async function call(model, method, args, kwargs = {}) {
   const url = process.env.ODOO_URL.replace(/\/+$/, '') + '/jsonrpc';
   const r = await fetch(url, {
-    method: 'POST',
+    method: 'POST', signal: AbortSignal.timeout(20000),
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       jsonrpc: '2.0', method: 'call', id: Date.now(),
