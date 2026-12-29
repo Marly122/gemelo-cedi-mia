@@ -1091,17 +1091,19 @@ function xsEval(col,alpha){
   const it=XS.items.filter(i=>xsOk(i.b)&&xsOk(i[col])),W=it.reduce((a,i)=>a+i.L,0);if(!W)return null;
   let Db=0,Fb=0,D1=0,F1=0,g0=0,g1=0,n0=0,n1=0;const pb=it.map(i=>xsParts(i.b)),pn=it.map(i=>xsParts(i[col]));
   const gold=ls=>ls.filter(([,n])=>n>=2&&n<=4).length/ls.length,near=ls=>ls.filter(([m])=>XS.slot[m]<3).length/ls.length;
-  it.forEach((i,k)=>{Db+=i.L*pb[k][0];Fb+=i.L*pb[k][1];D1+=i.L*pn[k][0];F1+=i.L*pn[k][1];g0+=i.L*gold(i.b);g1+=i.L*gold(i[col]);n0+=i.L*near(i.b);n1+=i.L*near(i[col])});
+  const zd=ls=>ls.filter(([,n])=>lfOf(n)<=1).length/ls.length,mts=ls=>ls.reduce((a,[m])=>a+(XS.slot[m]+.5)*G3.W+1.8,0)/ls.length;
+  let M0=0,M1=0,z0=0,z1=0;
+  it.forEach((i,k)=>{Db+=i.L*pb[k][0];Fb+=i.L*pb[k][1];D1+=i.L*pn[k][0];F1+=i.L*pn[k][1];g0+=i.L*gold(i.b);g1+=i.L*gold(i[col]);n0+=i.L*near(i.b);n1+=i.L*near(i[col]);M0+=i.L*mts(i.b);M1+=i.L*mts(i[col]);z0+=i.L*zd(i.b);z1+=i.L*zd(i[col])});
   Db/=W;Fb/=W;let r=0;it.forEach((i,k)=>{r+=i.L*(alpha*pn[k][0]/Db+(1-alpha)*pn[k][1]/Fb)});
   const ex=XS.items.length-it.length,exL=XS.items.reduce((a,i)=>a+i.L,0)-W;
-  return{ratio:r/W,Db,D1:D1/W,g0:g0/W,g1:g1/W,n0:n0/W,n1:n1/W,n:it.length,ex,exL,W,it,pb,pn};
+  return{ratio:r/W,Db,D1:D1/W,g0:g0/W,g1:g1/W,n0:n0/W,n1:n1/W,M0:M0/W,M1:M1/W,z0:z0/W,z1:z1/W,n:it.length,ex,exL,W,it,pb,pn};
 }
 function xsRun(){
   if(!XS){$("xs").hidden=true;return}$("xs").hidden=false;
   $("xsfile").textContent=`Archivo: ${XS.archivo} · ${XS.items.length.toLocaleString("es")} SKU · ${Math.round(XS.items.reduce((a,i)=>a+i.L,0)).toLocaleString("es")} líneas/día según el archivo. La distancia se mide en módulos desde el despacho, usando la hoja “Vista por Módulo”.`;
   const col=$("xssc").value,e=xsEval(col,SL.alpha);if(!e){$("xskpi").innerHTML=`<div><b>Sin datos</b><span>Este plan no trae esa columna</span></div>`;return}
   const P=PROD&&PROD.subbodegas.COSMETICOS,s0=P?P.horas*3600/P.lineas:null,s1=s0?s0*e.ratio:null,lpd=P?P.lineas/PROD.dias:0,hs=s0?lpd*(s0-s1)/3600:0;XS.res={e,s0,s1};
-  const k=[[`${((1/e.ratio-1)*100).toFixed(1)} %`,`Mejora de productividad en cosméticos (con ${Math.round(SL.alpha*100)} % de recorrido)`],[s0?`${s0.toFixed(1)} → ${s1.toFixed(1)}`:"—","Segundos por línea (real → plan)"],[s0?`${Math.round(3600/s0)} → ${Math.round(3600/s1)}`:"—","Líneas por hora por preparador"],[s0?`${hs.toFixed(1)} h`:"—",`Horas ahorradas por día (${Math.round(lpd).toLocaleString("es")} líneas/día reales)`],[s0?(hs/8).toFixed(1):"—","Preparadores equivalentes (8 h)"],[`${e.Db.toFixed(1)} → ${e.D1.toFixed(1)}`,"Módulos desde el despacho por línea"],[`${Math.round(e.n0*100)} → ${Math.round(e.n1*100)} %`,"Líneas a 3 módulos o menos del despacho"],[`${Math.round(e.g0*100)} → ${Math.round(e.g1*100)} %`,"Líneas en niveles 2 a 4"]];
+  const k=[[s0?`${s0.toFixed(1)} → ${s1.toFixed(1)}`:"—","Segundos por línea (real → plan)"],[s0?`${Math.round(3600/s0)} → ${Math.round(3600/s1)}`:"—","Líneas por hora por preparador"],[`${((1/e.ratio-1)*100).toFixed(1)} %`,"Mejora de productividad"],[s0?`${hs.toFixed(1)} h`:"—",`Horas ahorradas por día (${Math.round(lpd).toLocaleString("es")} líneas/día)`],[s0?(hs/8).toFixed(1):"—","Preparadores equivalentes (jornada de 8 h)"],[`${e.M0.toFixed(0)} → ${e.M1.toFixed(0)} m`,"Distancia media por línea (esquemática)"],[`${Math.round(e.z0*100)} → ${Math.round(e.z1*100)} %`,"Líneas en zona dorada"]];
   $("xskpi").innerHTML=k.map(([b,s])=>`<div><b>${ESC(b)}</b><span>${ESC(s)}</span></div>`).join("");
   const ag={};e.it.forEach((i,k)=>{for(const[w,ls,p]of[["b",i.b,e.pb[k]],["n",i[col],e.pn[k]]]){for(const[m]of ls){const a=m.replace(/\d+$/,"");const o=ag[a]||(ag[a]={b:0,n:0,db:0,dn:0});o[w]+=i.L/ls.length;o["d"+w]+=i.L/ls.length*(XS.slot[m]+.5)}}});
   $("xsaisle").innerHTML=`<table class="dt" style="min-width:420px"><thead><tr><th>Pasillo</th><th>Líneas/día actual</th><th>Líneas/día plan</th><th>Distancia actual</th><th>Distancia plan</th></tr></thead><tbody>${Object.keys(ag).sort().map(a=>{const o=ag[a];return`<tr><td>${ESC(a)}</td><td>${Math.round(o.b).toLocaleString("es")}</td><td>${Math.round(o.n).toLocaleString("es")}</td><td>${o.b?(o.db/o.b).toFixed(1):"—"}</td><td>${o.n?(o.dn/o.n).toFixed(1):"—"}</td></tr>`}).join("")}</tbody></table><p class="note">Se compararon ${e.n.toLocaleString("es")} SKU; ${e.ex} quedaron fuera (sin ubicación actual o en módulos fuera de la vista), con ${e.exL.toFixed(0)} líneas/día.</p>`;
@@ -1150,16 +1152,14 @@ function slotItems(sub){
   for(const o of MODS.values()){if(prodSub(o)!==sub)continue;const a=L[o.p];if(!a)continue;
     for(const r of o.r){if(!r.l||r.e!=="ACTUAL")continue;it.push({s:r.s,d:r.d,l:r.l,z:r.z,u:r.u,k:o.p+"|"+o.m,p:o.p,m:o.m,n:+(r.n||1),x:((GEO[o.p]&&GEO[o.p].pos.get(+o.m)?GEO[o.p].pos.get(+o.m).k:(+o.m)-a.lo))*G3.W+G3.W/2,zw:a.zw})}}
   if(!it.length)return null;
-  const zh=Math.min(...it.map(i=>i.zw));for(const i of it){i.dist=i.x+Math.abs(i.zw-zh)+1.8;i.mk=Math.max(0,Math.round((i.x-G3.W/2)/G3.W))}
+  const zh=Math.min(...it.map(i=>i.zw));for(const i of it)i.dist=i.x+Math.abs(i.zw-zh)+1.8;
   return it;
 }
 function slotEval(items,pos){ // pos: map sku->{dist,n}
   const W=items.reduce((a,i)=>a+i.l,0),Db=items.reduce((a,i)=>a+i.l*i.dist,0)/W,Lb=items.reduce((a,i)=>a+i.l*lfOf(i.n),0)/W,al=SL.alpha;
-  const c=(d,n)=>al*d/Db+(1-al)*lfOf(n)/Lb;let ratio=0,D1=0,g0=0,g1=0,M0=0,M1=0,c0=0,c1=0,h0=0,h1=0;
-  const mid=n=>n>=2&&n<=4;
-  for(const i of items){const p=pos.get(i.s)||i;ratio+=i.l*c(p.dist,p.n);D1+=i.l*p.dist;if(lfOf(i.n)<=1)g0+=i.l;if(lfOf(p.n)<=1)g1+=i.l;
-    const m0=i.mk??0,m1=p.mk??m0;M0+=i.l*m0;M1+=i.l*m1;if(m0<3)c0+=i.l;if(m1<3)c1+=i.l;if(mid(i.n))h0+=i.l;if(mid(p.n))h1+=i.l}
-  return{ratio:ratio/W,Db,D1:D1/W,g0:g0/W,g1:g1/W,M0:M0/W,M1:M1/W,c0:c0/W,c1:c1/W,h0:h0/W,h1:h1/W,c};
+  const c=(d,n)=>al*d/Db+(1-al)*lfOf(n)/Lb;let ratio=0,D1=0,g0=0,g1=0;
+  for(const i of items){const p=pos.get(i.s)||i;ratio+=i.l*c(p.dist,p.n);D1+=i.l*p.dist;if(lfOf(i.n)<=1)g0+=i.l;if(lfOf(p.n)<=1)g1+=i.l}
+  return{ratio:ratio/W,Db,D1:D1/W,g0:g0/W,g1:g1/W,c};
 }
 function slotPropose(items,N){
   const base=slotEval(items,new Map()),c=base.c,lock=new Set(),swaps=[];
@@ -1172,13 +1172,13 @@ function slotPropose(items,N){
   return swaps;
 }
 function slotPositions(){const pos=new Map();
-  for(const{a,b}of SL.swaps){pos.set(a.s,{dist:b.dist,n:b.n,k:b.k,u:b.u,mk:b.mk});pos.set(b.s,{dist:a.dist,n:a.n,k:a.k,u:a.u,mk:a.mk})}
-  for(const m of SL.manual)pos.set(m.it.s,{dist:m.to.dist,n:m.to.n,k:m.to.k,u:m.to.u,mk:m.to.mk});return pos}
+  for(const{a,b}of SL.swaps){pos.set(a.s,{dist:b.dist,n:b.n,k:b.k,u:b.u});pos.set(b.s,{dist:a.dist,n:a.n,k:a.k,u:a.u})}
+  for(const m of SL.manual)pos.set(m.it.s,{dist:m.to.dist,n:m.to.n,k:m.to.k,u:m.to.u});return pos}
 function slotRun(){setTimeout(()=>{if(DESD&&DES.sched&&$("dsc")&&$("dsc").value==="reub")desSchedule(true)},0);
   const it=SL.items;if(!it){$("skpi").innerHTML=`<div><b>Sin datos</b><span>Esta subbodega no tiene frecuencia por SKU</span></div>`;return}
   const pos=slotPositions(),e=slotEval(it,pos),P=PROD&&PROD.subbodegas[SL.sub],s0=P?P.horas*3600/P.lineas:null,s1=s0?s0*e.ratio:null,lpd=P?P.lineas/PROD.dias:0,hs=s0?lpd*(s0-s1)/3600:0;
   SL.res={e,s0,s1,hs};
-  const k=[[`${((1/e.ratio-1)*100).toFixed(1)} %`,`Mejora de productividad en ${SL.sub} (con ${Math.round(SL.alpha*100)} % de recorrido)`],[s0?`${s0.toFixed(1)} → ${s1.toFixed(1)}`:"—","Segundos por línea (real → escenario)"],[s0?`${Math.round(3600/s0)} → ${Math.round(3600/s1)}`:"—","Líneas por hora por preparador"],[s0?`${hs.toFixed(1)} h`:"—",`Horas ahorradas por día (${Math.round(lpd).toLocaleString("es")} líneas/día reales)`],[s0?(hs/8).toFixed(1):"—","Preparadores equivalentes (8 h)"],[`${e.M0.toFixed(1)} → ${e.M1.toFixed(1)}`,"Módulos desde el despacho por línea"],[`${Math.round(e.c0*100)} → ${Math.round(e.c1*100)} %`,"Líneas a 3 módulos o menos del despacho"],[`${Math.round(e.h0*100)} → ${Math.round(e.h1*100)} %`,"Líneas en niveles 2 a 4"]];
+  const k=[[s0?`${s0.toFixed(1)} → ${s1.toFixed(1)}`:"—","Segundos por línea (real → escenario)"],[s0?`${Math.round(3600/s0)} → ${Math.round(3600/s1)}`:"—","Líneas por hora por preparador"],[`${((1/e.ratio-1)*100).toFixed(1)} %`,"Mejora de productividad"],[s0?`${hs.toFixed(1)} h`:"—",`Horas ahorradas por día (${Math.round(lpd).toLocaleString("es")} líneas/día)`],[s0?(hs/8).toFixed(1):"—","Preparadores equivalentes (jornada de 8 h)"],[`${e.Db.toFixed(0)} → ${e.D1.toFixed(0)} m`,"Distancia media por línea (esquemática)"],[`${Math.round(e.g0*100)} → ${Math.round(e.g1*100)} %`,"Líneas en zona dorada"]];
   $("skpi").innerHTML=k.map(([b,s])=>`<div><b>${ESC(b)}</b><span>${ESC(s)}</span></div>`).join("");
   const lvl=n=>"N"+n,row=(a,b,tag)=>`<tr><td>${ESC(a.s)}</td><td style="text-align:left">${ESC(a.d)}</td><td>${a.l.toLocaleString("es")}</td><td>${ESC(a.u)} · ${lvl(a.n)}</td><td>${ESC(b.u)} · ${lvl(b.n)}</td><td style="text-align:left">${tag}</td></tr>`;
   $("smov").innerHTML=SL.swaps.length||SL.manual.length?`<table class="dt" style="min-width:640px"><thead><tr><th>SKU</th><th style="text-align:left">Descripción</th><th>Líneas 6m</th><th>Desde</th><th>Hacia</th><th style="text-align:left">Tipo</th></tr></thead><tbody>${SL.swaps.slice(0,200).map(({a,b})=>row(a,b,`intercambia con ${ESC(b.s)} (${b.l.toLocaleString("es")} líneas)`)).join("")}${SL.manual.map(m=>row(m.it,m.to,"manual")).join("")}</tbody></table>${SL.swaps.length>200?`<p class="note">Se muestran 200 de ${SL.swaps.length} intercambios; “Copiar lista” los copia todos.</p>`:""}`:`<p class="note">Aún no hay movimientos. Usa “Proponer movimientos” o agrega uno manual.</p>`;
