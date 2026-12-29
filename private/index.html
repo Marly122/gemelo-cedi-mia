@@ -37,8 +37,6 @@ header p{margin:6px 0 0;color:#c9d0d6;max-width:none}
 </style>
 <header>
   <h1>Gemelo digital CEDI MIA</h1>
-  <p>Modelo 3D lógico de pasillos, módulos y niveles de rack. Bodega FF024 · datos de Power BI y Odoo exportados el 18/12/2026.</p>
-  <div class="tags"><span class="tag r">NO A ESCALA</span><span class="tag">Medidas y orden de pasillos esquemáticos</span><span class="tag" id="tagPlanta">Planta física: pendiente de validación</span></div>
 </header>
 <section class="kpis" id="kpis"><div><b>…</b><span>Cargando datos</span></div></section>
 
@@ -1210,7 +1208,7 @@ function pick(e){
 }
 
 function render(rb){build();drawKpis();drawKey();if(S.vis==="2d")drawMap();else if(rb)build3(rb==="fit");else recolor3();drawDet();drawLow();
-  const n2=Object.values(PL).filter(a=>a.piso==="P2").length,np=[...MODS.values()].filter(o=>o.pl==="PEND").length;$("tagPlanta").textContent=Object.keys(PL).length?`Plantas: archivo Pasillos_FF024 · ${n2} pasillos en piso 2${np?` · ${np} módulos por confirmar`:""}`:"Planta física: pendiente de validación";}
+  const n2=Object.values(PL).filter(a=>a.piso==="P2").length,np=[...MODS.values()].filter(o=>o.pl==="PEND").length;if($("tagPlanta"))$("tagPlanta").textContent=Object.keys(PL).length?`Plantas: archivo Pasillos_FF024 · ${n2} pasillos en piso 2${np?` · ${np} módulos por confirmar`:""}`:"Planta física: pendiente de validación";}
 function seg(id,key){$(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S[key]=b.dataset.v;
   for(const x of $(id).querySelectorAll("button"))x.setAttribute("aria-pressed",x===b);
   if(key==="esc"){try{history.replaceState(null,"",S.esc==="V7"?"#v7":location.pathname+location.search)}catch(_){}}
