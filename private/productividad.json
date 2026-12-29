@@ -1,0 +1,145 @@
+{
+ "fuente": "Reporte Productividad (Odoo), impreso 21/12/2026; FF024 = 14 subbodegas del Power BI; 4 filas anómalas excluidas",
+ "periodo": [
+  "2026-12-02",
+  "2026-12-16"
+ ],
+ "dias": 11,
+ "subbodegas": {
+  "ABSORBE C": {
+   "usuarios": 17,
+   "transferencias": 2346,
+   "horas": 275.75,
+   "items": 61160,
+   "lineas": 24564,
+   "bultos": 4535
+  },
+  "ABSORBENTES": {
+   "usuarios": 21,
+   "transferencias": 2271,
+   "horas": 341.42,
+   "items": 49155,
+   "lineas": 18630,
+   "bultos": 8666
+  },
+  "ALIMENTOS": {
+   "usuarios": 32,
+   "transferencias": 2337,
+   "horas": 328.44,
+   "items": 80543,
+   "lineas": 30173,
+   "bultos": 4181
+  },
+  "ALIMENTOS C": {
+   "usuarios": 13,
+   "transferencias": 2358,
+   "horas": 256.23,
+   "items": 66543,
+   "lineas": 37522,
+   "bultos": 2535
+  },
+  "COSMETICOS": {
+   "usuarios": 29,
+   "transferencias": 2377,
+   "horas": 323.15,
+   "items": 70893,
+   "lineas": 59305,
+   "bultos": 2517
+  },
+  "COSMETICOS A": {
+   "usuarios": 27,
+   "transferencias": 2362,
+   "horas": 276.36,
+   "items": 106239,
+   "lineas": 66374,
+   "bultos": 2594
+  },
+  "CUARTO FRIO": {
+   "usuarios": 2,
+   "transferencias": 1492,
+   "horas": 33.2,
+   "items": 3990,
+   "lineas": 2784,
+   "bultos": 1633
+  },
+  "DINAMICO CLIMATIZADO": {
+   "usuarios": 17,
+   "transferencias": 2354,
+   "horas": 533.48,
+   "items": 266056,
+   "lineas": 136271,
+   "bultos": 2989
+  },
+  "DISPOSITIVO MEDICO": {
+   "usuarios": 14,
+   "transferencias": 2352,
+   "horas": 290.94,
+   "items": 118828,
+   "lineas": 46363,
+   "bultos": 2578
+  },
+  "HIGIENE": {
+   "usuarios": 2,
+   "transferencias": 58,
+   "horas": 1.01,
+   "items": 82,
+   "lineas": 73,
+   "bultos": 58
+  },
+  "MEDICAMENTO A": {
+   "usuarios": 29,
+   "transferencias": 2355,
+   "horas": 361.45,
+   "items": 209837,
+   "lineas": 87354,
+   "bultos": 2606
+  },
+  "MEDICINA AB": {
+   "usuarios": 35,
+   "transferencias": 2354,
+   "horas": 658.07,
+   "items": 244146,
+   "lineas": 190751,
+   "bultos": 2934
+  },
+  "PALET FLOW": {
+   "usuarios": 12,
+   "transferencias": 2331,
+   "horas": 235.94,
+   "items": 80791,
+   "lineas": 21504,
+   "bultos": 3951
+  },
+  "RESTRINGIDO": {
+   "usuarios": 3,
+   "transferencias": 2307,
+   "horas": 60.97,
+   "items": 23928,
+   "lineas": 17214,
+   "bultos": 2310
+  }
+ },
+ "por_hora": {
+  "1": 358,
+  "2": 163,
+  "5": 10,
+  "6": 40,
+  "7": 1041,
+  "8": 62995,
+  "9": 69361,
+  "10": 84077,
+  "11": 71473,
+  "12": 3398,
+  "13": 81351,
+  "14": 85137,
+  "15": 80366,
+  "16": 75096,
+  "17": 50886,
+  "18": 19852,
+  "19": 21102,
+  "20": 15884,
+  "21": 12052,
+  "22": 4240
+ },
+ "usuarios_total": 60
+}

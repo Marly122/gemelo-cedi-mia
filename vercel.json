@@ -1,0 +1,13 @@
+{
+  "outputDirectory": "public",
+  "functions": {
+    "api/app.js": { "includeFiles": "private/**" }
+  },
+  "rewrites": [
+    { "source": "/", "destination": "/api/app" },
+    { "source": "/:file(andenes|data|des|plantas|posiciones|productividad|v7).json", "destination": "/api/app?f=:file.json" }
+  ],
+  "headers": [
+    { "source": "/(.*)", "headers": [ { "key": "X-Robots-Tag", "value": "noindex, nofollow" } ] }
+  ]
+}
