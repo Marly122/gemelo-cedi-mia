@@ -255,6 +255,7 @@ details.adv{background:light-dark(#f6f7f8,#1b1f23);border-radius:10px;padding:6p
   <div class="dctl">
     <label for="dday">Día real<select id="dday"></select></label>
     <label for="dsc">Ubicaciones<select id="dsc"><option value="actual">Como están hoy</option><option value="plan">Con el plan de slotting de cosméticos (GG, H, I, J)</option><option value="reub">Con la reubicación que armé arriba</option></select></label>
+    <label for="darr">Llegada de transferencias<select id="darr"><option value="inicio">Como pasó ese día: a la hora en que se empezó cada una (recomendado)</option><option value="ola">Capacidad teórica: todo liberado a las 05:10 y preparado sin pausas</option></select></label>
     <label for="dmode">Tiempo de preparación<select id="dmode"><option value="emp">Estimado con datos reales (recomendado)</option><option value="real">Exacto de cada transferencia (solo para validar)</option></select></label>
     <div class="grp"><span style="font-size:13px;color:var(--mute)">Velocidad</span><div class="seg" id="dspd"><button data-v="60" aria-pressed="false">60×</button><button data-v="300" aria-pressed="true">300×</button><button data-v="1200" aria-pressed="false">1200×</button><button data-v="3600" aria-pressed="false">3600×</button></div></div>
     <button class="btn pri" id="dplay">Ver el día en el 3D</button><button class="btn" id="dreset">Reiniciar</button><button class="btn" id="dreps">Confirmar con 20 repeticiones</button><button class="btn" id="dbase">Deshacer cambios de personas</button>
@@ -889,16 +890,30 @@ function simStep(dt){
 
 // ---------- Simulación de eventos discretos (estilo FlexSim) ----------
 let DESD=null;
-const DES={on:false,play:false,speed:300,t:0,t0:0,t1:0,day:null,mode:"emp",caps:[],sched:null,seed:1,ui:0,crowd:null,homes:null};
+const DES={on:false,play:false,speed:300,t:0,t0:0,t1:0,day:null,mode:"emp",arr:"inicio",caps:[],sched:null,seed:1,ui:0,crowd:null,homes:null};
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+// Llegadas según Odoo: las transferencias a farmacias se crean juntas a las 05:10 (stock.picking.create_date).
+// Cada subbodega empieza a trabajar a la hora real de su primer inicio del día. Las demás transferencias
+// (no farmacia) se dejan a su hora real. Almuerzo: nadie empieza una transferencia entre 12:00 y 13:00.
+const OLA_SEG=5*3600+10*60,ALM_INI=12*3600,ALM_FIN=13*3600,DES_ARRC={};
+function desArr(day){
+  if(DES.arr!=="ola")return null;
+  if(DES_ARRC[day])return DES_ARRC[day];
+  const D=DESD.dias[day],T=D.tareas,n=DESD.subbodegas.length,shift=Array(n).fill(Infinity),first=new Map();
+  for(const t of T){shift[t[0]]=Math.min(shift[t[0]],t[1]);first.set(t[7],Math.min(first.get(t[7])??Infinity,t[1]))}
+  const otros=0;
+  const late=new Set([...first.entries()].sort((a,b)=>b[1]-a[1]).slice(0,otros).map(x=>x[0]));
+  return DES_ARRC[day]={shift,late};
+}
 function runDES(day,caps,mode,seed,fac){
-  const T=DESD.dias[day].tareas,R=mulberry(seed);
-  const free=caps.map(c=>Array(Math.max(0,c|0)).fill(0)),out=[];
-  for(const[s,arr,lines,items,b,dur,dk,tr]of T){
+  const T=DESD.dias[day].tareas,R=mulberry(seed),A=desArr(day);
+  const free=caps.map((c,i)=>Array(Math.max(0,c|0)).fill(A&&isFinite(A.shift[i])?A.shift[i]:0)),out=[];
+  for(const[s,arr0,lines,items,b,dur,dk,tr]of T){
+    const arr=A?(A.late.has(tr)?arr0:Math.max(OLA_SEG,A.shift[s])):arr0;
     const cq=DESD.cortes_lineas?DESD.cortes_lineas[s]:[],bins=DESD.seg_por_linea[s],sp=Array.isArray(bins[0])?bins[cq.filter(x=>lines>x).length]:bins,p=(mode==="real"?dur:Math.max(30,lines*sp[Math.floor(R()*sp.length)]))*(fac?fac[s]:1),fr=free[s];
     if(!fr.length){out.push({s,arr,st:Infinity,en:Infinity,slot:-1,lines,b,dk,tr,r:R()});continue}
     let k=0;for(let i=1;i<fr.length;i++)if(fr[i]<fr[k])k=i;
-    const st=Math.max(arr,fr[k]),en=st+p;fr[k]=en;out.push({s,arr,st,en,slot:k,lines,b,dk,tr,r:R()});
+    let st=Math.max(arr,fr[k]);if(A&&st>=ALM_INI&&st<ALM_FIN)st=ALM_FIN;const en=st+p;fr[k]=en;out.push({s,arr,st,en,slot:k,lines,b,dk,tr,r:R()});
   }
   return out;
 }
@@ -1058,6 +1073,7 @@ function desInit(){
   desTable();desSchedule(false);desSetOn(false);
   $("dday").addEventListener("change",e=>{DES.day=e.target.value;DES.caps=[...DESD.dias[DES.day].cap_real];DES.play=false;desTable();desSchedule(false)});
   $("dmode").addEventListener("change",e=>{DES.mode=e.target.value;desSchedule(true)});
+  $("darr").addEventListener("change",e=>{DES.arr=e.target.value;desSchedule(true)});
   $("dsc").addEventListener("change",()=>{desSchedule(true);$("drep").innerHTML='<p class="note">Escenario cambiado: vuelve a correr las réplicas.</p>'});
   $("dtab").addEventListener("change",e=>{const m=/^cap-(\d+)$/.exec(e.target.id||"");if(!m)return;DES.caps[+m[1]]=Math.max(0,Math.min(40,Math.round(+e.target.value||0)));e.target.value=DES.caps[+m[1]];desSchedule(true)});
   $("dspd").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;DES.speed=+b.dataset.v;for(const x of $("dspd").querySelectorAll("button"))x.setAttribute("aria-pressed",x===b)});
